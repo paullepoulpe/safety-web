@@ -109,3 +109,17 @@ windowOpen(window, text, approved);
 el.insertAdjacentHTML("beforeend", approved);
 script.innerHTML = text;
 style.innerHTML = text;
+
+// Each source form should report once, including calls with type arguments.
+el["innerHTML"] ||= text;
+el?.insertAdjacentHTML("beforeend", text);
+el.insertAdjacentHTML?.("beforeend", text);
+el?.["insertAdjacentHTML"]?.("beforeend", text);
+document["write"](text);
+eval?.(text);
+window["eval"](text);
+document.write<string>(text);
+new Worker<string>(text);
+document.write(...[text]);
+declare const key: string;
+el[key] = text;

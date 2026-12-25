@@ -1,8 +1,8 @@
-//! Suggests SafeValues counterparts for safety-web findings.
+//! Suggests safevalues counterparts for safety-web findings.
 use crate::CONTENT;
 use tsqr::*;
 
-/// Replaces one write or call with its SafeValues counterpart.
+/// Replaces one write or call with its safevalues counterpart.
 pub(crate) struct Setter<H: Host> {
     pattern: Pattern<H>,
     template: Template,
@@ -29,7 +29,7 @@ fn html<H: Host>(
         pattern: Pattern::new(pattern).unwrap(),
         template,
         receivers,
-        title: format!("use SafeValues {function} with sanitized markup"),
+        title: format!("use safevalues {function} with sanitized markup"),
         html: true,
     }
 }
@@ -48,7 +48,7 @@ fn url<H: Host>(
         pattern: Pattern::new(pattern).unwrap(),
         template,
         receivers,
-        title: format!("use SafeValues {function}"),
+        title: format!("use safevalues {function}"),
         html: false,
     }
 }
@@ -104,7 +104,7 @@ pub(crate) fn suggest<H: Host>(
                 continue;
             }
             if s.html && m.relation(receiver, CONTENT) >= Evidence::Partial {
-                return Ok(None); // SafeValues rejects scripts and styles
+                return Ok(None); // safevalues rejects scripts and styles
             }
         } else if m.site.name == "open" && m.lookup(m.site.key.unwrap(), "window") != Binding::Free
         {

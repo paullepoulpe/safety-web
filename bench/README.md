@@ -1,5 +1,7 @@
 # Go and Rust on real codebases
 
+> Historical timings. These runs predate the move to explicit patterns. The findings table reflects the reviewed policy.
+
 `safety-web` from both engines on [VS Code](https://github.com/microsoft/vscode/tree/318fc67206a84e1fa2851e8ae97cb1fbc40890c9) and [Angular](https://github.com/angular/angular/tree/70ea353a47673476d46724308220a7db1747e77d). Measured 2026-12-25 on an Apple M2 (8 cores, 24 GB). Medians of 7 runs with 8 jobs, alternating engines, after one discarded round. Files were in the page cache.
 
 | Corpus | Run | Files | Go | Rust | Go / Rust | Go memory | Rust memory |
@@ -25,16 +27,16 @@ Both engines report the same numbers. These counts come from the follow-up compa
 | Angular | typed | 108 | 0 | 24 | 84 | 434 |
 
 - **Automatic** means `-fix` applies it. The policy reserves this for plain text assigned to a typed `div`, which neither corpus contains.
-- **Suggested** means `-fix -accept-suggestions` applies it. Nearly all replace a DOM sink with a [SafeValues](https://github.com/google/safevalues) setter. That adds a dependency and may strip markup or block a URL, so someone has to decide.
+- **Suggested** means `-fix -accept-suggestions` applies it. Nearly all replace a DOM sink with a [safevalues](https://github.com/google/safevalues) setter. That adds a dependency and may strip markup or block a URL, so someone has to decide.
 - **Skipped** candidates have a suspicious shape but too little type information to report.
 
 The review moved one Angular finding to manual guidance. Replacing `script.innerHTML` with `script.textContent` would trigger the script-content rule. The other suggestions were unchanged.
 
-Applying the original 119 suggestions to copies of both corpora with SafeValues 1.2.0 installed added no type errors under TypeScript 7.1.2. The unmodified copies already have many errors because their packages are not installed, so this check could miss some. Nobody has run either project's tests on the result.
+Applying the original 119 suggestions to copies of both corpora with safevalues 1.2.0 installed added no type errors under TypeScript 7.1.2. The unmodified copies already have many errors because their packages are not installed, so this check could miss some. Nobody has run either project's tests on the result.
 
 ## Is it the same work?
 
-Yes for findings. The syntax scans reported parse errors in 21 VS Code files in Go and 22 in Rust, and in 71 Angular files in Go and 138 in Rust. Both typed runs processed every selected file. [compare.py](compare.py) found no difference in any range, rule, confidence, message, fix or suggestion, in all four runs. It did find 68 files where only one engine reports a syntax error, 67 of them in Angular and mostly generated `GOLDEN_PARTIAL.js` fixtures. No findings differ in those files.
+Yes for findings. The syntax scans reported parse errors in 21 VS Code files in Go and 22 in Rust, and in 71 Angular files in Go and 138 in Rust. Both typed runs processed every selected file. [compare.py](https://github.com/paullepoulpe/safety-web/blob/main/bench/compare.py) found no difference in any range, rule, confidence, message, fix or suggestion, in all four runs. It did find 68 files where only one engine reports a syntax error, 67 of them in Angular and mostly generated `GOLDEN_PARTIAL.js` fixtures. No findings differ in those files.
 
 ## Read with care
 
@@ -56,4 +58,4 @@ go build -o bin/safety-web ./cmd/safety-web
 GOGC=400 python3 bench/run.py bin rust/target/release PATH/TO/vscode PATH/TO/angular --jobs 8
 ```
 
-The Rust build needs the toolchain in [rust-toolchain.toml](../rust/rust-toolchain.toml). Homebrew's `cargo` ignores that file, so put a rustup toolchain first on `PATH`. Raw numbers: [8 jobs](results-jobs8.json), [1 job](results-jobs1.json).
+The Rust build needs the toolchain in [rust-toolchain.toml](https://github.com/paullepoulpe/safety-web/blob/main/rust/rust-toolchain.toml). Homebrew's `cargo` ignores that file, so put a rustup toolchain first on `PATH`. Raw numbers: [8 jobs](https://github.com/paullepoulpe/safety-web/blob/main/bench/results-jobs8.json), [1 job](https://github.com/paullepoulpe/safety-web/blob/main/bench/results-jobs1.json).

@@ -12,8 +12,8 @@ import (
 
 // A rule covers one or more names that share receivers and guidance.
 type rule struct {
-	op    q.Op
-	names string
+	patterns func(string) []string
+	names    string
 	// targets are the receiver types. Empty means a global function or class.
 	targets string
 	group   string
@@ -29,40 +29,40 @@ const (
 )
 
 var rules = []rule{
-	{q.Write, "innerHTML", elements, "html", "Use textContent for plain text, or sanitize intended markup with SafeValues.", false},
-	{q.Write, "outerHTML", "Element", "html", "Replace the node explicitly, or use setElementOuterHtml with SafeHtml.", false},
-	{q.Write, "srcdoc", "HTMLIFrameElement", "html", "Use setIframeSrcdoc with SafeHtml and review sandboxing.", false},
-	{q.Call, "insertAdjacentHTML", "Element", "html", "Use elementInsertAdjacentHtml with SafeHtml, or insert text.", false},
-	{q.Call, "write writeln", "Document", "html", "Build DOM nodes instead of writing into the document stream.", true},
-	{q.Call, "parseFromString", "DOMParser", "html", "Review the MIME type and parse trusted input only.", false},
-	{q.Call, "createContextualFragment", "Range", "html", "Review the parsing context and sanitize the markup.", false},
-	{q.Call, "parseHTMLUnsafe", "Document", "html", "Review the parser options and consider Document.parseHTML.", false},
-	{q.Call, "setHTMLUnsafe appendHTMLUnsafe prependHTMLUnsafe streamHTMLUnsafe streamAppendHTMLUnsafe streamPrependHTMLUnsafe", elements, "html", "Use the method without the Unsafe suffix.", false},
-	{q.Call, "beforeHTMLUnsafe afterHTMLUnsafe replaceWithHTMLUnsafe streamBeforeHTMLUnsafe streamAfterHTMLUnsafe streamReplaceWithHTMLUnsafe", "Element CharacterData", "html", "Use the method without the Unsafe suffix and review the parent.", false},
-	{q.Call, "execCommand", "Document", "html", "Replace HTML insertion with explicit DOM operations.", false},
-	{q.Call, "setAttribute setAttributeNS", "Element", "attribute", "Use a dedicated setter for this sensitive attribute.", false},
-	{q.Call, "eval Function", "", "code", "Remove dynamic compilation. Use a parser or a fixed dispatch table.", false},
-	{q.New, "Function", "", "code", "Replace runtime compilation with a function.", false},
-	{q.Call, "setInterval setTimeout", "", "code", "Pass a callback instead of source text.", false},
-	{q.New, "Worker SharedWorker", "", "worker", "Load the worker from a trusted resource URL.", false},
-	{q.Call, "importScripts", "", "worker", "Restrict imports to reviewed worker resources.", false},
-	{q.Call, "register", "ServiceWorkerContainer", "worker", "Restrict the service worker origin and scope.", true},
-	{q.Call, "createPolicy", "TrustedTypePolicyFactory", "policy", "Review the policy and restrict who can create one.", false},
-	{q.Write, "src", "HTMLScriptElement HTMLIFrameElement HTMLEmbedElement", "resource", "Restrict the origin and use a trusted resource URL.", true},
-	{q.Write, "data", "HTMLObjectElement", "resource", "Use a trusted resource URL for embedded content.", true},
-	{q.Write, "text", "HTMLScriptElement", "content", "Avoid dynamic script text. Use a reviewed script builder.", true},
-	{q.Write, "textContent innerText", content, "content", "Use a reviewed script or stylesheet builder.", true},
-	{q.Call, "appendChild append prepend replaceChildren insertBefore replaceChild", content, "content", "Review text inserted into a script or stylesheet.", true},
-	{q.Call, "replaceSync", "CSSStyleSheet", "css", "Build the stylesheet with safeStyleSheet.", false},
-	{q.Call, "replace", "CSSStyleSheet", "css", "Build the stylesheet with safeStyleSheet.", true},
-	{q.Call, "navigate", "Navigation", "navigation", "Check the URL scheme and allowed origins.", true},
-	{q.Call, "assign replace", "Location", "navigation", "Check the URL scheme and allowed origins.", true},
-	{q.Call, "open", "Window", "navigation", "Check the destination and opener policy.", true},
-	{q.Write, "href", "Location HTMLAnchorElement HTMLAreaElement HTMLBaseElement", "navigation", "Check the URL scheme and allowed origins.", true},
-	{q.Write, "action", "HTMLFormElement", "navigation", "Restrict the form destination.", true},
-	{q.Write, "formAction", "HTMLButtonElement HTMLInputElement", "navigation", "Restrict the form destination.", false},
-	{q.Write, "location", "Window Document", "navigation", "Check the URL scheme and allowed origins.", true},
-	{q.Call, "htmlSafeByReview scriptSafeByReview resourceUrlSafeByReview styleSheetSafeByReview trustedResourceUrlSafeByReview", "", "conversion", "Replace the review escape with a safe builder.", false},
+	{writes, "innerHTML", elements, "html", "Use textContent for plain text, or sanitize intended markup with safevalues.", false},
+	{writes, "outerHTML", "Element", "html", "Replace the node explicitly, or use setElementOuterHtml with SafeHtml.", false},
+	{writes, "srcdoc", "HTMLIFrameElement", "html", "Use setIframeSrcdoc with SafeHtml and review sandboxing.", false},
+	{calls, "insertAdjacentHTML", "Element", "html", "Use elementInsertAdjacentHtml with SafeHtml, or insert text.", false},
+	{calls, "write writeln", "Document", "html", "Build DOM nodes instead of writing into the document stream.", true},
+	{calls, "parseFromString", "DOMParser", "html", "Review the MIME type and parse trusted input only.", false},
+	{calls, "createContextualFragment", "Range", "html", "Review the parsing context and sanitize the markup.", false},
+	{calls, "parseHTMLUnsafe", "Document", "html", "Review the parser options and consider Document.parseHTML.", false},
+	{calls, "setHTMLUnsafe appendHTMLUnsafe prependHTMLUnsafe streamHTMLUnsafe streamAppendHTMLUnsafe streamPrependHTMLUnsafe", elements, "html", "Use the method without the Unsafe suffix.", false},
+	{calls, "beforeHTMLUnsafe afterHTMLUnsafe replaceWithHTMLUnsafe streamBeforeHTMLUnsafe streamAfterHTMLUnsafe streamReplaceWithHTMLUnsafe", "Element CharacterData", "html", "Use the method without the Unsafe suffix and review the parent.", false},
+	{calls, "execCommand", "Document", "html", "Replace HTML insertion with explicit DOM operations.", false},
+	{calls, "setAttribute setAttributeNS", "Element", "attribute", "Use a dedicated setter for this sensitive attribute.", false},
+	{calls, "eval Function", "", "code", "Remove dynamic compilation. Use a parser or a fixed dispatch table.", false},
+	{constructors, "Function", "", "code", "Replace runtime compilation with a function.", false},
+	{calls, "setInterval setTimeout", "", "code", "Pass a callback instead of source text.", false},
+	{constructors, "Worker SharedWorker", "", "worker", "Load the worker from a trusted resource URL.", false},
+	{calls, "importScripts", "", "worker", "Restrict imports to reviewed worker resources.", false},
+	{calls, "register", "ServiceWorkerContainer", "worker", "Restrict the service worker origin and scope.", true},
+	{calls, "createPolicy", "TrustedTypePolicyFactory", "policy", "Review the policy and restrict who can create one.", false},
+	{writes, "src", "HTMLScriptElement HTMLIFrameElement HTMLEmbedElement", "resource", "Restrict the origin and use a trusted resource URL.", true},
+	{writes, "data", "HTMLObjectElement", "resource", "Use a trusted resource URL for embedded content.", true},
+	{writes, "text", "HTMLScriptElement", "content", "Avoid dynamic script text. Use a reviewed script builder.", true},
+	{writes, "textContent innerText", content, "content", "Use a reviewed script or stylesheet builder.", true},
+	{calls, "appendChild append prepend replaceChildren insertBefore replaceChild", content, "content", "Review text inserted into a script or stylesheet.", true},
+	{calls, "replaceSync", "CSSStyleSheet", "css", "Build the stylesheet with safeStyleSheet.", false},
+	{calls, "replace", "CSSStyleSheet", "css", "Build the stylesheet with safeStyleSheet.", true},
+	{calls, "navigate", "Navigation", "navigation", "Check the URL scheme and allowed origins.", true},
+	{calls, "assign replace", "Location", "navigation", "Check the URL scheme and allowed origins.", true},
+	{calls, "open", "Window", "navigation", "Check the destination and opener policy.", true},
+	{writes, "href", "Location HTMLAnchorElement HTMLAreaElement HTMLBaseElement", "navigation", "Check the URL scheme and allowed origins.", true},
+	{writes, "action", "HTMLFormElement", "navigation", "Restrict the form destination.", true},
+	{writes, "formAction", "HTMLButtonElement HTMLInputElement", "navigation", "Restrict the form destination.", false},
+	{writes, "location", "Window Document", "navigation", "Check the URL scheme and allowed origins.", true},
+	{calls, "htmlSafeByReview scriptSafeByReview resourceUrlSafeByReview styleSheetSafeByReview trustedResourceUrlSafeByReview", "", "conversion", "Replace the review escape with a safe builder.", false},
 }
 
 // wellKnown types the receivers that need no checker in browser code.
@@ -76,16 +76,47 @@ var wellKnown = map[string]string{
 
 var urlAttributes = strings.Fields("src srcdoc href xlink:href action formaction data")
 
+// Each spelling is a separate pattern. Optional access and optional calls
+// are independent: obj?.method(), obj.method?.() and obj?.method?.().
+func calls(name string) []string {
+	var patterns []string
+	for _, callee := range []string{
+		name, "$receiver." + name, `$receiver["` + name + `"]`, "$receiver?." + name, `$receiver?.["` + name + `"]`,
+	} {
+		patterns = append(patterns, callee+"($$$args)", callee+"?.($$$args)")
+	}
+	return patterns
+}
+
+func constructors(name string) []string {
+	return []string{"new " + name + "($$$args)", "new $receiver." + name + "($$$args)", `new $receiver["` + name + `"]($$$args)`}
+}
+
+func writes(name string) []string {
+	var patterns []string
+	for _, op := range strings.Fields("= += -= *= **= /= %= <<= >>= >>>= &= ^= |= &&= ||= ??=") {
+		patterns = append(patterns, "$receiver."+name+" "+op+" $value", `$receiver["`+name+`"] `+op+" $value")
+		if name == "location" {
+			patterns = append(patterns, "location "+op+" $value")
+		}
+	}
+	return patterns
+}
+
 // Engine registers every rule.
 func Engine() *q.Engine {
 	e := new(q.Engine)
 	for _, r := range rules {
 		for _, name := range strings.Fields(r.names) {
 			registration := e.Rule(r.group + "." + name)
-			registration.At(r.op, name, func(m *q.Match) { r.check(name, m) })
-			if r.op == q.Call && (name == "eval" || name == "importScripts") {
+			for _, source := range r.patterns(name) {
+				registration.On(q.Pattern(source).IncludingTypeArguments(), func(m *q.Match) { r.check(name, m) })
+			}
+			if name == "eval" || name == "importScripts" {
 				for _, method := range []string{"bind", "call", "apply"} {
-					registration.At(q.Call, method, func(m *q.Match) { passedOn(m, name, r.help) })
+					for _, source := range calls(method) {
+						registration.On(q.Pattern(source).IncludingTypeArguments(), func(m *q.Match) { passedOn(m, name, r.help) })
+					}
 				}
 			}
 		}
@@ -161,7 +192,7 @@ func (r *rule) check(name string, m *q.Match) {
 		return
 	}
 	if evidence == host.Typed {
-		useSafeValues(m, f)
+		suggest(m, f)
 	}
 }
 

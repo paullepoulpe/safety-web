@@ -1,12 +1,12 @@
 //! Browser security policy over native tsqr sites.
-use crate::safe_values::{Setter, setters, suggest};
+use crate::safevalues::{Setter, setters, suggest};
 use std::sync::Arc;
 use tsqr::*;
-mod safe_values;
+mod safevalues;
 
 /// One or more names that share receivers and guidance.
 struct Rule {
-    op: Op,
+    patterns: fn(&str) -> Vec<String>,
     names: &'static [&'static str],
     /// Receiver types. Empty means a global function or class.
     targets: &'static [&'static str],
@@ -27,45 +27,45 @@ pub(crate) const CONTENT: &[&str] = &[
 
 macro_rules! rules {
     ($($op:ident $names:expr, $targets:expr, $group:literal, $common:literal, $help:literal;)*) => {
-        &[$(Rule { op: Op::$op, names: &$names, targets: $targets, group: $group, help: $help, common: $common }),*]
+        &[$(Rule { patterns: $op, names: &$names, targets: $targets, group: $group, help: $help, common: $common }),*]
     };
 }
 
 static RULES: &[Rule] = rules! {
-    Write ["innerHTML"], ELEMENTS, "html", false, "Use textContent for plain text, or sanitize intended markup with SafeValues.";
-    Write ["outerHTML"], &["Element"], "html", false, "Replace the node explicitly, or use setElementOuterHtml with SafeHtml.";
-    Write ["srcdoc"], &["HTMLIFrameElement"], "html", false, "Use setIframeSrcdoc with SafeHtml and review sandboxing.";
-    Call ["insertAdjacentHTML"], &["Element"], "html", false, "Use elementInsertAdjacentHtml with SafeHtml, or insert text.";
-    Call ["write", "writeln"], &["Document"], "html", true, "Build DOM nodes instead of writing into the document stream.";
-    Call ["parseFromString"], &["DOMParser"], "html", false, "Review the MIME type and parse trusted input only.";
-    Call ["createContextualFragment"], &["Range"], "html", false, "Review the parsing context and sanitize the markup.";
-    Call ["parseHTMLUnsafe"], &["Document"], "html", false, "Review the parser options and consider Document.parseHTML.";
-    Call ["setHTMLUnsafe", "appendHTMLUnsafe", "prependHTMLUnsafe", "streamHTMLUnsafe", "streamAppendHTMLUnsafe", "streamPrependHTMLUnsafe"], ELEMENTS, "html", false, "Use the method without the Unsafe suffix.";
-    Call ["beforeHTMLUnsafe", "afterHTMLUnsafe", "replaceWithHTMLUnsafe", "streamBeforeHTMLUnsafe", "streamAfterHTMLUnsafe", "streamReplaceWithHTMLUnsafe"], &["Element", "CharacterData"], "html", false, "Use the method without the Unsafe suffix and review the parent.";
-    Call ["execCommand"], &["Document"], "html", false, "Replace HTML insertion with explicit DOM operations.";
-    Call ["setAttribute", "setAttributeNS"], &["Element"], "attribute", false, "Use a dedicated setter for this sensitive attribute.";
-    Call ["eval", "Function"], &[], "code", false, "Remove dynamic compilation. Use a parser or a fixed dispatch table.";
-    New ["Function"], &[], "code", false, "Replace runtime compilation with a function.";
-    Call ["setInterval", "setTimeout"], &[], "code", false, "Pass a callback instead of source text.";
-    New ["Worker", "SharedWorker"], &[], "worker", false, "Load the worker from a trusted resource URL.";
-    Call ["importScripts"], &[], "worker", false, "Restrict imports to reviewed worker resources.";
-    Call ["register"], &["ServiceWorkerContainer"], "worker", true, "Restrict the service worker origin and scope.";
-    Call ["createPolicy"], &["TrustedTypePolicyFactory"], "policy", false, "Review the policy and restrict who can create one.";
-    Write ["src"], &["HTMLScriptElement", "HTMLIFrameElement", "HTMLEmbedElement"], "resource", true, "Restrict the origin and use a trusted resource URL.";
-    Write ["data"], &["HTMLObjectElement"], "resource", true, "Use a trusted resource URL for embedded content.";
-    Write ["text"], &["HTMLScriptElement"], "content", true, "Avoid dynamic script text. Use a reviewed script builder.";
-    Write ["textContent", "innerText"], CONTENT, "content", true, "Use a reviewed script or stylesheet builder.";
-    Call ["appendChild", "append", "prepend", "replaceChildren", "insertBefore", "replaceChild"], CONTENT, "content", true, "Review text inserted into a script or stylesheet.";
-    Call ["replaceSync"], &["CSSStyleSheet"], "css", false, "Build the stylesheet with safeStyleSheet.";
-    Call ["replace"], &["CSSStyleSheet"], "css", true, "Build the stylesheet with safeStyleSheet.";
-    Call ["navigate"], &["Navigation"], "navigation", true, "Check the URL scheme and allowed origins.";
-    Call ["assign", "replace"], &["Location"], "navigation", true, "Check the URL scheme and allowed origins.";
-    Call ["open"], &["Window"], "navigation", true, "Check the destination and opener policy.";
-    Write ["href"], &["Location", "HTMLAnchorElement", "HTMLAreaElement", "HTMLBaseElement"], "navigation", true, "Check the URL scheme and allowed origins.";
-    Write ["action"], &["HTMLFormElement"], "navigation", true, "Restrict the form destination.";
-    Write ["formAction"], &["HTMLButtonElement", "HTMLInputElement"], "navigation", false, "Restrict the form destination.";
-    Write ["location"], &["Window", "Document"], "navigation", true, "Check the URL scheme and allowed origins.";
-    Call ["htmlSafeByReview", "scriptSafeByReview", "resourceUrlSafeByReview", "styleSheetSafeByReview", "trustedResourceUrlSafeByReview"], &[], "conversion", false, "Replace the review escape with a safe builder.";
+    writes ["innerHTML"], ELEMENTS, "html", false, "Use textContent for plain text, or sanitize intended markup with safevalues.";
+    writes ["outerHTML"], &["Element"], "html", false, "Replace the node explicitly, or use setElementOuterHtml with SafeHtml.";
+    writes ["srcdoc"], &["HTMLIFrameElement"], "html", false, "Use setIframeSrcdoc with SafeHtml and review sandboxing.";
+    calls ["insertAdjacentHTML"], &["Element"], "html", false, "Use elementInsertAdjacentHtml with SafeHtml, or insert text.";
+    calls ["write", "writeln"], &["Document"], "html", true, "Build DOM nodes instead of writing into the document stream.";
+    calls ["parseFromString"], &["DOMParser"], "html", false, "Review the MIME type and parse trusted input only.";
+    calls ["createContextualFragment"], &["Range"], "html", false, "Review the parsing context and sanitize the markup.";
+    calls ["parseHTMLUnsafe"], &["Document"], "html", false, "Review the parser options and consider Document.parseHTML.";
+    calls ["setHTMLUnsafe", "appendHTMLUnsafe", "prependHTMLUnsafe", "streamHTMLUnsafe", "streamAppendHTMLUnsafe", "streamPrependHTMLUnsafe"], ELEMENTS, "html", false, "Use the method without the Unsafe suffix.";
+    calls ["beforeHTMLUnsafe", "afterHTMLUnsafe", "replaceWithHTMLUnsafe", "streamBeforeHTMLUnsafe", "streamAfterHTMLUnsafe", "streamReplaceWithHTMLUnsafe"], &["Element", "CharacterData"], "html", false, "Use the method without the Unsafe suffix and review the parent.";
+    calls ["execCommand"], &["Document"], "html", false, "Replace HTML insertion with explicit DOM operations.";
+    calls ["setAttribute", "setAttributeNS"], &["Element"], "attribute", false, "Use a dedicated setter for this sensitive attribute.";
+    calls ["eval", "Function"], &[], "code", false, "Remove dynamic compilation. Use a parser or a fixed dispatch table.";
+    constructors ["Function"], &[], "code", false, "Replace runtime compilation with a function.";
+    calls ["setInterval", "setTimeout"], &[], "code", false, "Pass a callback instead of source text.";
+    constructors ["Worker", "SharedWorker"], &[], "worker", false, "Load the worker from a trusted resource URL.";
+    calls ["importScripts"], &[], "worker", false, "Restrict imports to reviewed worker resources.";
+    calls ["register"], &["ServiceWorkerContainer"], "worker", true, "Restrict the service worker origin and scope.";
+    calls ["createPolicy"], &["TrustedTypePolicyFactory"], "policy", false, "Review the policy and restrict who can create one.";
+    writes ["src"], &["HTMLScriptElement", "HTMLIFrameElement", "HTMLEmbedElement"], "resource", true, "Restrict the origin and use a trusted resource URL.";
+    writes ["data"], &["HTMLObjectElement"], "resource", true, "Use a trusted resource URL for embedded content.";
+    writes ["text"], &["HTMLScriptElement"], "content", true, "Avoid dynamic script text. Use a reviewed script builder.";
+    writes ["textContent", "innerText"], CONTENT, "content", true, "Use a reviewed script or stylesheet builder.";
+    calls ["appendChild", "append", "prepend", "replaceChildren", "insertBefore", "replaceChild"], CONTENT, "content", true, "Review text inserted into a script or stylesheet.";
+    calls ["replaceSync"], &["CSSStyleSheet"], "css", false, "Build the stylesheet with safeStyleSheet.";
+    calls ["replace"], &["CSSStyleSheet"], "css", true, "Build the stylesheet with safeStyleSheet.";
+    calls ["navigate"], &["Navigation"], "navigation", true, "Check the URL scheme and allowed origins.";
+    calls ["assign", "replace"], &["Location"], "navigation", true, "Check the URL scheme and allowed origins.";
+    calls ["open"], &["Window"], "navigation", true, "Check the destination and opener policy.";
+    writes ["href"], &["Location", "HTMLAnchorElement", "HTMLAreaElement", "HTMLBaseElement"], "navigation", true, "Check the URL scheme and allowed origins.";
+    writes ["action"], &["HTMLFormElement"], "navigation", true, "Restrict the form destination.";
+    writes ["formAction"], &["HTMLButtonElement", "HTMLInputElement"], "navigation", false, "Restrict the form destination.";
+    writes ["location"], &["Window", "Document"], "navigation", true, "Check the URL scheme and allowed origins.";
+    calls ["htmlSafeByReview", "scriptSafeByReview", "resourceUrlSafeByReview", "styleSheetSafeByReview", "trustedResourceUrlSafeByReview"], &[], "conversion", false, "Replace the review escape with a safe builder.";
 };
 
 /// The type of receivers that need no checker in browser code.
@@ -90,18 +90,64 @@ const URL_ATTRIBUTES: &[&str] = &[
     "data",
 ];
 
+// Optional access and optional calls are independent.
+fn calls(name: &str) -> Vec<String> {
+    let mut patterns = Vec::new();
+    for callee in [
+        name.to_owned(),
+        format!("$receiver.{name}"),
+        format!(r#"$receiver["{name}"]"#),
+        format!("$receiver?.{name}"),
+        format!(r#"$receiver?.["{name}"]"#),
+    ] {
+        patterns.push(format!("{callee}($$$args)"));
+        patterns.push(format!("{callee}?.($$$args)"));
+    }
+    patterns
+}
+
+fn constructors(name: &str) -> Vec<String> {
+    vec![
+        format!("new {name}($$$args)"),
+        format!("new $receiver.{name}($$$args)"),
+        format!(r#"new $receiver["{name}"]($$$args)"#),
+    ]
+}
+
+fn writes(name: &str) -> Vec<String> {
+    let mut patterns = Vec::new();
+    for op in "= += -= *= **= /= %= <<= >>= >>>= &= ^= |= &&= ||= ??=".split_whitespace() {
+        patterns.push(format!("$receiver.{name} {op} $value"));
+        patterns.push(format!(r#"$receiver["{name}"] {op} $value"#));
+        if name == "location" {
+            patterns.push(format!("location {op} $value"));
+        }
+    }
+    patterns
+}
+
 /// Registers every rule.
 pub fn engine<H: Host>() -> Engine<H> {
     let mut engine = Engine::default();
     let setters = Arc::new(setters());
     for rule in RULES {
         for &name in rule.names {
-            let setters = setters.clone();
             let mut registration = engine.rule(format!("{}.{name}", rule.group));
-            registration.at(rule.op, name, move |m| rule.check(name, &setters, m));
-            if rule.op == Op::Call && matches!(name, "eval" | "importScripts") {
+            for source in (rule.patterns)(name) {
+                let setters = setters.clone();
+                registration.on(
+                    Pattern::new(&source).unwrap().including_type_arguments(),
+                    move |m| rule.check(name, &setters, m),
+                );
+            }
+            if matches!(name, "eval" | "importScripts") {
                 for method in ["bind", "call", "apply"] {
-                    registration.at(Op::Call, method, move |m| passed_on(m, name, rule.help));
+                    for source in calls(method) {
+                        registration.on(
+                            Pattern::new(&source).unwrap().including_type_arguments(),
+                            move |m| passed_on(m, name, rule.help),
+                        );
+                    }
                 }
             }
         }

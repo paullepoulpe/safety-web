@@ -2,11 +2,11 @@ module github.com/paullepoulpe/safety-web
 
 go 1.27
 
-replace github.com/microsoft/TypeScript/tsc/shim/ast => github.com/paullepoulpe/tsqr/shim/ast v0.0.0-20261225101310-e2e5b0e417c0
+replace github.com/microsoft/TypeScript/tsc/shim/ast => github.com/paullepoulpe/tsqr/shim/ast v0.0.0-20261225190418-42864b9a7670
 
 require (
 	github.com/microsoft/TypeScript/tsc/shim/ast v0.0.0-00010101000000-000000000000
-	github.com/paullepoulpe/tsqr v0.0.0-20261225101310-e2e5b0e417c0
+	github.com/paullepoulpe/tsqr v0.0.0-20261225190418-42864b9a7670
 )
 
 require (

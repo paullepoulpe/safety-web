@@ -47,4 +47,14 @@
 107 html.insertAdjacentHTML possible
 108 html.innerHTML possible
 109 html.innerHTML possible
+112 html.innerHTML possible
+113 html.insertAdjacentHTML possible
+114 html.insertAdjacentHTML possible
+115 html.insertAdjacentHTML possible
+116 html.write possible
+117 code.eval possible
+118 code.eval possible
+119 html.write possible
+120 worker.Worker possible
+121 html.write possible
 skipped 30

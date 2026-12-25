@@ -6,7 +6,7 @@ rust-version = "1.101"
 publish = false
 
 [dependencies]
-tsqr = { git = "https://github.com/paullepoulpe/tsqr.git", rev = "e2e5b0e417c094a2f48041454e56e03ecb50619d" }
+tsqr = { git = "https://github.com/paullepoulpe/tsqr.git", rev = "42864b9a7670ad1631eed84385f1770fc64af239" }
 
 [profile.release]
 codegen-units = 1

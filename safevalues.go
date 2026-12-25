@@ -7,7 +7,7 @@ import (
 	q "github.com/paullepoulpe/tsqr"
 )
 
-// A setter replaces one write or call with its SafeValues counterpart.
+// A setter replaces one write or call with its safevalues counterpart.
 type setter struct {
 	pattern  q.CompiledPattern
 	template q.CompiledTemplate
@@ -20,12 +20,12 @@ type setter struct {
 func html(receiver, pattern, function, args string) setter {
 	t := q.Template(function+"("+args+", sanitizeHtml($html))").
 		Import(q.Module("safevalues/dom").Export(function), q.Module("safevalues").Export("sanitizeHtml"))
-	return setter{q.Pattern(pattern), t, receiver, "use SafeValues " + function + " with sanitized markup", true}
+	return setter{q.Pattern(pattern), t, receiver, "use safevalues " + function + " with sanitized markup", true}
 }
 
 func url(receiver, pattern, function, args string) setter {
 	t := q.Template(function + "(" + args + ")").Import(q.Module("safevalues/dom").Export(function))
-	return setter{q.Pattern(pattern), t, receiver, "use SafeValues " + function, false}
+	return setter{q.Pattern(pattern), t, receiver, "use safevalues " + function, false}
 }
 
 var setters = []setter{
@@ -48,9 +48,9 @@ var setters = []setter{
 	url("", "open($url, $$$rest)", "windowOpen", "window, $url, $$$rest"),
 }
 
-// useSafeValues suggests the matching setter. It needs review: the project
+// suggest suggests the matching setter. It needs review: the project
 // must depend on safevalues, and sanitizing can remove intended markup.
-func useSafeValues(m *q.Match, f *q.Finding) {
+func suggest(m *q.Match, f *q.Finding) {
 	value := m.Value
 	switch {
 	case value != nil:
@@ -78,7 +78,7 @@ func useSafeValues(m *q.Match, f *q.Finding) {
 			continue
 		}
 		if s.html && host.Relation(m.Checker, m.Receiver, strings.Fields(content)...) >= host.Partial {
-			return // SafeValues rejects scripts and styles
+			return // safevalues rejects scripts and styles
 		}
 		if m.Name == "open" && m.Receiver == nil && m.Lookup(m.Key, "window").Origin != host.Free {
 			return

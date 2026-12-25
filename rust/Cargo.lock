@@ -920,7 +920,7 @@ dependencies = [
 [[package]]
 name = "tsqr"
 version = "0.1.0"
-source = "git+https://github.com/paullepoulpe/tsqr.git?rev=e2e5b0e417c094a2f48041454e56e03ecb50619d#e2e5b0e417c094a2f48041454e56e03ecb50619d"
+source = "git+https://github.com/paullepoulpe/tsqr.git?rev=42864b9a7670ad1631eed84385f1770fc64af239#42864b9a7670ad1631eed84385f1770fc64af239"
 dependencies = [
  "oxc",
  "rayon",
