@@ -1,0 +1,3 @@
+[submodule "tsqr"]
+	path = tsqr
+	url = ../tsqr.git

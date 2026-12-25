@@ -1,0 +1,9 @@
+/bin/
+*.test
+*.out
+go.work
+go.work.sum
+.DS_Store
+.idea/
+.vscode/
+.claude/

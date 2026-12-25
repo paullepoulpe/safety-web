@@ -1,0 +1,111 @@
+import { setElementInnerHtml, elementInsertAdjacentHtml, documentWrite, windowOpen, setLocationHref, locationAssign, locationReplace, setAnchorHref, setElementOuterHtml, setFormAction, setIframeSrcdoc } from "safevalues/dom";
+import { sanitizeHtml } from "safevalues";
+declare const text: string, anything: any, el: HTMLElement, root: ShadowRoot, node: Node;
+declare const mixed: HTMLElement | { innerHTML: string }, maybe: HTMLElement | null;
+declare function run(): void;
+
+const div = document.createElement("div");
+div.textContent = "plain";
+setElementInnerHtml(div, sanitizeHtml("<b>bold</b>"));
+setElementInnerHtml(div, sanitizeHtml(text));
+el.textContent = "";
+setElementInnerHtml(el, sanitizeHtml(text));
+el["innerHTML"] = text;
+el.innerHTML += text;
+setElementInnerHtml(root, sanitizeHtml(text));
+mixed.innerHTML = text;
+setElementInnerHtml(maybe!, sanitizeHtml(text));
+anything.innerHTML = text;
+const fake = { innerHTML: "", replaceSync(s: string) {}, src: "", write(s: string) {} };
+fake.innerHTML = text;
+fake.replaceSync(text);
+fake.src = text;
+fake.write(text);
+
+elementInsertAdjacentHtml(el, "beforeend", sanitizeHtml(text));
+documentWrite(document, sanitizeHtml(text));
+new DOMParser().parseFromString(text, "text/html");
+document.execCommand("copy");
+document.execCommand("insertHTML", false, text);
+
+el.setAttribute("class", text);
+el.setAttribute("onclick", text);
+el.setAttribute(text, text);
+el.setAttributeNS(null, "href", text);
+
+eval(text);
+new Function(text);
+setTimeout(run, 10);
+setTimeout(() => run(), 10);
+setTimeout("run()", 10);
+setTimeout(text, 10);
+setTimeout(anything, 10);
+new Worker(text);
+
+const script = document.createElement("script"), style = document.createElement("style");
+script.src = text;
+script.text = text;
+script.textContent = text;
+style.textContent = text;
+style.append(text);
+div.textContent = text;
+node.textContent = text;
+div.append(text);
+new Image().src = text;
+
+const sheet = new CSSStyleSheet();
+sheet.replaceSync(text);
+sheet.replace(text);
+sheet.insertRule(text);
+text.replace("a", "b");
+document.adoptedStyleSheets = [sheet];
+
+windowOpen(window, text);
+windowOpen(window, text);
+setLocationHref(location, text);
+locationAssign(location, text);
+locationReplace(window.location, text);
+setLocationHref(document.location, text);
+setAnchorHref((document.createElement("a")), text);
+
+function shadowed(eval_: string, open: (s: string) => void, location: { href: string }) {
+  open(text);
+  location.href = text;
+}
+htmlSafeByReview(text, { justification: "" });
+declare function htmlSafeByReview(s: string, o: object): void;
+
+declare const optional: string | null, form: HTMLFormElement, frame: HTMLIFrameElement;
+const kept = (el.textContent = text);
+setElementInnerHtml(el, sanitizeHtml(optional!));
+setElementOuterHtml(el, sanitizeHtml(optional as any));
+windowOpen(window, text, "_blank", "noopener");
+open(new URL(text));
+setLocationHref(location, text as any);
+setFormAction(form, text); /* keep */ setIframeSrcdoc(frame, sanitizeHtml(`<p>${text}</p>`));
+location.assign(/* why */ text);
+locationReplace(location, windowOpen(window, text) ? "a" : text);
+function framed(window: { open(s: string): void }) {
+  window.open(text);
+  open(text);
+}
+declare global { interface TrustedHTML { toJSON(): string } }
+declare const vouched: TrustedHTML | string;
+el.textContent = vouched as string;
+declare function importScripts(...urls: string[]): void;
+const load = importScripts.bind(self);
+self.importScripts.call(self, text);
+eval.apply(null, [text]);
+run.bind(null);
+function own(importScripts: () => void) { importScripts.bind(null); }
+export {};
+
+declare const approved: TrustedHTML;
+document.write(approved);
+document.write(approved, text);
+document.write(text, approved);
+eval(approved);
+windowOpen(window, text, approved);
+el.insertAdjacentHTML("beforeend", approved);
+script.innerHTML = text;
+style.innerHTML = text;

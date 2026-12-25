@@ -1,0 +1,93 @@
+6 html.innerHTML typed fix
+7 html.innerHTML typed
+    set textContent, which shows markup literally
+    use SafeValues setElementInnerHtml with sanitized markup *
+8 html.innerHTML typed
+    set textContent, which shows markup literally
+    use SafeValues setElementInnerHtml with sanitized markup *
+9 html.innerHTML typed
+    set textContent
+10 html.innerHTML typed
+    set textContent, which shows markup literally
+    use SafeValues setElementInnerHtml with sanitized markup *
+11 html.innerHTML typed
+12 html.innerHTML typed
+13 html.innerHTML typed
+    use SafeValues setElementInnerHtml with sanitized markup *
+14 html.innerHTML possible
+15 html.innerHTML typed
+    set textContent, which shows markup literally
+    use SafeValues setElementInnerHtml with sanitized markup *
+16 html.innerHTML possible
+23 html.insertAdjacentHTML typed
+    use SafeValues elementInsertAdjacentHtml with sanitized markup *
+24 html.write typed
+    use SafeValues documentWrite with sanitized markup *
+25 html.parseFromString typed
+27 html.execCommand typed
+30 attribute.setAttribute typed
+31 attribute.setAttribute typed
+32 attribute.setAttributeNS typed
+34 code.eval typed
+35 code.Function typed
+38 code.setTimeout typed
+39 code.setTimeout typed
+41 worker.Worker typed
+44 resource.src typed
+45 content.text typed
+46 content.textContent typed
+47 content.textContent typed
+48 content.append typed
+55 css.replaceSync typed
+56 css.replace typed
+61 navigation.open typed
+    use SafeValues windowOpen *
+62 navigation.open typed
+    use SafeValues windowOpen *
+63 navigation.href typed
+    use SafeValues setLocationHref *
+64 navigation.assign typed
+    use SafeValues locationAssign *
+65 navigation.replace typed
+    use SafeValues locationReplace *
+66 navigation.location typed
+    use SafeValues setLocationHref *
+67 navigation.href typed
+    use SafeValues setAnchorHref *
+73 conversion.htmlSafeByReview possible
+77 html.innerHTML typed
+    set textContent, which shows markup literally
+78 html.innerHTML typed
+    set textContent, which shows markup literally
+    use SafeValues setElementInnerHtml with sanitized markup *
+79 html.outerHTML typed
+    use SafeValues setElementOuterHtml with sanitized markup *
+80 navigation.open typed
+    use SafeValues windowOpen *
+81 navigation.open typed
+82 navigation.location typed
+    use SafeValues setLocationHref *
+83 navigation.action typed
+    use SafeValues setFormAction *
+83 html.srcdoc typed
+    use SafeValues setIframeSrcdoc with sanitized markup *
+84 navigation.assign typed
+    withheld: comments would be lost
+85 navigation.replace typed
+    use SafeValues locationReplace *
+85 navigation.open typed
+    use SafeValues windowOpen *
+88 navigation.open typed
+92 html.innerHTML typed
+    set textContent, which shows markup literally
+94 worker.importScripts typed
+95 worker.importScripts possible
+96 code.eval typed
+103 html.write typed
+104 html.write typed
+105 code.eval typed
+106 navigation.open typed
+    use SafeValues windowOpen *
+108 html.innerHTML typed
+109 html.innerHTML typed
+skipped 4
