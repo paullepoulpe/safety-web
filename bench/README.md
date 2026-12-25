@@ -42,13 +42,17 @@ Yes for findings. The syntax scans reported parse errors in 21 VS Code files in 
 - The recorded Go runs used `GOGC=400`, which trades memory for time. The CLI now respects the Go runtime default. Set the environment variable explicitly to reproduce the original measurements.
 - Neither corpus has `node_modules` installed. Types from packages are missing, so a real checkout loads more and may report differently.
 
-## Run it
+## Reproduce the measurements
+
+The benchmark includes a baseline query with the standalone tsqr command. Clone it beside safety-web for this comparison only.
 
 ```sh
+git clone https://github.com/paullepoulpe/tsqr.git ../tsqr
+git -C ../tsqr checkout e2e5b0e417c0
 go build -o bin/safety-web ./cmd/safety-web
-(cd tsqr && go build -o ../bin/tsqr ./cmd/tsqr)
+(cd ../tsqr && go build -o ../safety-web/bin/tsqr ./cmd/tsqr)
 (cd rust && cargo build --locked --release)
-(cd tsqr/rust && cargo build --locked --release --target-dir ../../rust/target)
+(cd ../tsqr/rust && cargo build --locked --release --target-dir ../../safety-web/rust/target)
 GOGC=400 python3 bench/run.py bin rust/target/release PATH/TO/vscode PATH/TO/angular --jobs 8
 ```
 

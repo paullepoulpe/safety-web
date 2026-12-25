@@ -8,6 +8,10 @@ github.com/klauspost/cpuid/v2 v2.2.10 h1:tBs3QSyvjDyFTq3uoc/9xFpCuOsJQFNPiAhYdw2
 github.com/klauspost/cpuid/v2 v2.2.10/go.mod h1:hqwkgyIinND0mEev00jJYCxPNVRVXFQeu1XKlok6oO0=
 github.com/microsoft/TypeScript/tsc v0.0.0-20261217180605-715a8bf8d11b h1:JGjlWvVYa5UpBw82VU3QoTZ0jUZoODPbN/6xOrlmH1M=
 github.com/microsoft/TypeScript/tsc v0.0.0-20261217180605-715a8bf8d11b/go.mod h1:hW3RlGP1ivsxVZQmpU6AIw8Mt3vT2nveCgRI2pGznMk=
+github.com/paullepoulpe/tsqr v0.0.0-20261225101310-e2e5b0e417c0 h1:ItxF1+FV3WvwA6Q/F7Xzua2odYH38M+olFdidiZRSZM=
+github.com/paullepoulpe/tsqr v0.0.0-20261225101310-e2e5b0e417c0/go.mod h1:fP/2ie4ZPTt4GU/90RKJDQ2aPHWct/P9Ys5dpmq31xc=
+github.com/paullepoulpe/tsqr/shim/ast v0.0.0-20261225101310-e2e5b0e417c0 h1:EsFZVQvYF+qDE9B7u6lVf4HpNe4QpENKXzHvUbZtISY=
+github.com/paullepoulpe/tsqr/shim/ast v0.0.0-20261225101310-e2e5b0e417c0/go.mod h1:4kvnu9EVTsHPe+C4P3iMgVZngJ2df6/AufMpdzrNWic=
 github.com/peter-evans/patience v0.3.0 h1:rX0JdJeepqdQl1Sk9c9uvorjYYzL2TfgLX1adqYm9cA=
 github.com/peter-evans/patience v0.3.0/go.mod h1:Kmxu5sY1NmBLFSStvXjX1wS9mIv7wMcP/ubucyMOAu0=
 github.com/zeebo/assert v1.3.0 h1:g7C04CbJuIDKNPFHmsk4hwZDO5O+kntRxzaUoNXj+IQ=
